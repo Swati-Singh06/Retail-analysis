@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Intelligence Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg1:#0f172a; --bg2:#1e293b; --card:#1e293b; --line:#334155; --muted:#94a3b8;
+    --blue:#38bdf8; --orange:#fb923c; --pink:#e879f9; --cyan:#22d3ee; --lime:#a3e635;
+    --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:linear-gradient(135deg,var(--bg1),var(--bg2)); min-height:100vh; color:#fff; padding:28px 20px 40px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+  h1 { font-size:26px; }
+  .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+  .tools { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid var(--line); background:#0b1220; }
+  .pill .dot { width:9px; height:9px; border-radius:50%; background:var(--muted); }
+  .pill.live { color:#bbf7d0; border-color:#166534; } .pill.live .dot { background:var(--green); animation:pulse 1.5s infinite; }
+  .pill.stale { color:#fde68a; border-color:#92400e; } .pill.stale .dot { background:var(--amber); }
+  button { cursor:pointer; background:#0b1220; color:#e2e8f0; border:1px solid var(--line); padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  button:hover { border-color:var(--blue); }
+  button.on { color:#bbf7d0; border-color:#166534; }
+
+  .section { color:#64748b; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; margin:26px 0 12px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.3); transition:transform .2s, border-color .3s; }
+  .card:hover { transform:translateY(-3px); }
+  .card.alert { border-color:var(--red); box-shadow:0 0 0 1px var(--red), 0 8px 24px rgba(239,68,68,.25); }
+  .card.warn { border-color:var(--amber); box-shadow:0 0 0 1px var(--amber), 0 8px 24px rgba(245,158,11,.2); }
+  .label { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .value { font-size:40px; font-weight:700; line-height:1.1; }
+  .small { font-size:12px; color:#64748b; margin-top:6px; min-height:16px; }
+  .c-blue .value{color:var(--blue)} .c-orange .value{color:var(--orange)} .c-pink .value{color:var(--pink)}
+  .c-cyan .value{color:var(--cyan)} .c-lime .value{color:var(--lime)}
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; margin-top:6px; }
+  .b-ok{background:#052e16;color:#86efac} .b-warn{background:#451a03;color:#fcd34d} .b-bad{background:#450a0a;color:#fca5a5} .b-wait{background:#1e293b;color:var(--muted)}
+
+  .advice { margin-top:16px; padding:14px 20px; border-radius:14px; text-align:center; font-weight:600; border:1px solid var(--line); background:#0b1220; color:#cbd5e1; }
+  .advice.bad { background:#450a0a; border-color:var(--red); color:#fecaca; }
+  .stockbar { margin-top:10px; padding:14px 20px; border-radius:14px; text-align:center; font-weight:600; display:none; background:#451a03; border:1px solid var(--amber); color:#fde68a; }
+  .stockbar.show { display:block; }
+
+  .chart-box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:8px; }
+  .footer { text-align:center; margin-top:22px; color:#64748b; font-size:12.5px; }
+  body.loading .value { opacity:.35; animation:shimmer 1.2s infinite; }
+  .pill.err { color:#fecaca; border-color:var(--red); } .pill.err .dot { background:var(--red); }
+  .pill.wait { color:#bae6fd; border-color:#075985; } .pill.wait .dot { background:var(--blue); animation:pulse 1s infinite; }
+  .errbox { display:none; margin:0 0 16px; padding:14px 18px; border-radius:12px; background:#450a0a; border:1px solid var(--red); color:#fecaca; font-size:14px; line-height:1.5; }
+  .errbox.show { display:block; }
+  .debug { display:none; margin-top:18px; padding:14px; border-radius:12px; background:#020617; border:1px dashed var(--line); color:#7dd3fc; font:12px/1.5 Consolas,monospace; white-space:pre-wrap; word-break:break-all; }
+  .debug.show { display:block; }
+  @keyframes shimmer { 0%{opacity:.35} 50%{opacity:.15} 100%{opacity:.35} }
+  @keyframes pulse { 0%{opacity:1} 50%{opacity:.3} 100%{opacity:1} }
+</style>
+</head>
+<body class="loading">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🛍️ Retail Intelligence Dashboard</h1>
+      <div class="sub">On-device AI &rarr; Firebase &rarr; live store view</div>
+    </div>
+    <div class="tools">
+      <span id="conn" class="pill"><span class="dot"></span><span id="connText">Connecting to Firebase…</span></span>
+      <button id="soundBtn">🔔 Enable alert sound</button>
+    </div>
+  </header>
+
+  <div class="errbox" id="errbox" role="alert"></div>
+
+  <div class="section">Shopper analytics</div>
+  <div class="grid">
+    <div class="card c-blue"><div class="label">Footfall (entries)</div><div class="value" id="entries">--</div></div>
+    <div class="card c-orange"><div class="label">Exits</div><div class="value" id="exits">--</div></div>
+    <div class="card c-lime"><div class="label">Currently inside</div><div class="value" id="inside">--</div></div>
+  </div>
+
+  <div class="section">Queue intelligence</div>
+  <div class="grid">
+    <div class="card c-orange" id="cardC1"><div class="label">Counter 1 queue</div><div class="value" id="c1">--</div><div class="small" id="c1s"></div></div>
+    <div class="card c-pink" id="cardC2"><div class="label">Counter 2 queue</div><div class="value" id="c2">--</div><div class="small" id="c2s"></div></div>
+    <div class="card c-cyan" id="cardStock"><div class="label">Shelf stock</div><div class="value" id="stock">--</div><div id="stockBadge"></div><div class="small" id="stockSub"></div></div>
+  </div>
+  <div class="advice" id="advice">Loading live data…</div>
+  <div class="stockbar" id="stockbar">📦 Shelf needs replenishment — alert staff</div>
+
+  <div class="section">Average dwell time per visit</div>
+  <div class="grid">
+    <div class="card c-orange"><div class="label">Counter 1</div><div class="value" id="d1">--</div><div class="small">seconds</div></div>
+    <div class="card c-pink"><div class="label">Counter 2</div><div class="value" id="d2">--</div><div class="small">seconds</div></div>
+    <div class="card c-cyan"><div class="label">Shelf</div><div class="value" id="d3">--</div><div class="small">seconds</div></div>
+  </div>
+
+  <div class="section">Live trend</div>
+  <div class="chart-box"><canvas id="trend" height="95"></canvas></div>
+
+  <div class="footer" id="footer">Connecting…</div>
+  <div class="debug" id="debug"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  // Web config is NOT secret (it only identifies your project). Protect data with the
+  // database rules in firebase_database.rules.json (public read, no public write).
+  const firebaseConfig = {
+    apiKey: "AIzaSyBoOy25j2ocvrTeMW2j41C0-h1Lw3uzp9U",
+    authDomain: "retail-analytics-demo-1cc96.firebaseapp.com",
+    databaseURL: "https://retail-analytics-demo-1cc96-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "retail-analytics-demo-1cc96",
+    storageBucket: "retail-analytics-demo-1cc96.firebasestorage.app",
+    messagingSenderId: "697327565172",
+    appId: "1:697327565172:web:0dc134be234b4901461421"
+  };
+
+  const STALE_AFTER_SEC = 10;
+  const DEBUG = new URLSearchParams(location.search).has("debug");
+  const log = (...a) => console.log("[dashboard]", ...a);
+  const $ = (id) => document.getElementById(id);
+
+  // ---- render only what changed (no needless DOM work) ----
+  const cache = {};
+  const set = (id, v) => {
+    const t = (v === undefined || v === null) ? "--" : String(v);
+    if (cache[id] !== t) { cache[id] = t; $(id).textContent = t; }
+  };
+  const toggle = (id, cls, on) => { const k = id + cls; if (cache[k] !== on) { cache[k] = on; $(id).classList.toggle(cls, on); } };
+
+  // ---- state ----
+  let last = null;            // latest store_data (null = nothing yet / deleted)
+  let fbConnected = null;     // null = unknown, true/false from .info/connected
+  let errorMsg = "";          // permission / config errors
+  let updates = 0;
+  let wasQueue = false, wasStock = false;
+  const unsubs = [];
+
+  // ---- alert sound (WebAudio - no external file, works offline) ----
+  let audioCtx = null;
+  $("soundBtn").addEventListener("click", () => {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    $("soundBtn").classList.add("on");
+    $("soundBtn").textContent = "🔔 Sound on";
+    beep(660, 0.12);
+  }, { once: false });
+  function beep(freq = 880, dur = 0.25) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  // ---- connection pill + error box ----
+  function showError(msg) {
+    errorMsg = msg;
+    $("errbox").textContent = msg;
+    $("errbox").classList.toggle("show", !!msg);
+    updateConn();
+  }
+  function explain(err) {
+    const code = (err && (err.code || err.message)) || String(err);
+    if (/permission/i.test(code))
+      return "Firebase is blocking the dashboard from reading data (PERMISSION_DENIED). " +
+             "Fix: Firebase Console → Realtime Database → Rules → paste firebase_database.rules.json → Publish.";
+    if (/network|unavailable|disconnect/i.test(code))
+      return "Network problem while talking to Firebase. The dashboard will reconnect automatically.";
+    return "Firebase error: " + code;
+  }
+  function setPill(cls, text) {
+    if (cache.pillCls !== cls) { cache.pillCls = cls; $("conn").className = "pill " + cls; }
+    set("connText", text);
+  }
+  function updateConn() {
+    const age = last ? Date.now() / 1000 - (last.last_updated || 0) : null;
+    if (errorMsg)                 setPill("err", "Error – see message above");
+    else if (fbConnected === null) setPill("wait", "Connecting to Firebase…");
+    else if (fbConnected === false) setPill("stale", "Offline – reconnecting automatically…");
+    else if (!last)               setPill("wait", "Connected – waiting for edge device data");
+    else if (age > STALE_AFTER_SEC) setPill("stale", `Edge device not sending (${Math.round(age)}s ago)`);
+    else                          setPill("live", "LIVE");
+
+    if (last) {
+      set("footer", "Last update: " + new Date(last.last_updated * 1000).toLocaleTimeString() +
+        (last.fps ? `  •  edge ${last.fps} FPS` : "") + `  •  ${updates} updates received`);
+    } else {
+      set("footer", fbConnected ? "No data yet. Start the edge app:  py src\\retail_analytics.py" : "Connecting…");
+    }
+  }
+
+  // ---- live values ----
+  function badge(status) {
+    const map = { OK:["b-ok","✔ OK"], LOW:["b-warn","⚠ LOW"], OUT:["b-bad","✖ OUT OF STOCK"], WAITING:["b-wait","waiting for products"] };
+    const [cls, txt] = map[status] || map.WAITING;
+    const key = cls + txt;
+    if (cache.badge !== key) { cache.badge = key; $("stockBadge").innerHTML = `<span class="badge ${cls}">${txt}</span>`; }
+  }
+
+  function renderEmpty() {
+    ["entries","exits","inside","c1","c2","stock","d1","d2","d3"].forEach((id) => set(id, null));
+    set("c1s", ""); set("c2s", ""); set("stockSub", "");
+    $("stockBadge").innerHTML = ""; cache.badge = "";
+    toggle("cardC1","alert",false); toggle("cardC2","alert",false); toggle("cardStock","warn",false);
+    toggle("stockbar","show",false); toggle("advice","bad",false);
+    set("advice", "No live detection data yet — start the edge app (or the data was cleared).");
+    wasQueue = wasStock = false;
+  }
+
+  function render(d) {
+    set("entries", d.entries ?? d.footfall_count);
+    set("exits", d.exits);
+    set("inside", d.inside);
+    set("c1", d.counter_1); set("c2", d.counter_2);
+    set("c1s", d.queue_alert_1 ? "🔴 busy" : "🟢 normal");
+    set("c2s", d.queue_alert_2 ? "🔴 busy" : "🟢 normal");
+    toggle("cardC1", "alert", !!d.queue_alert_1);
+    toggle("cardC2", "alert", !!d.queue_alert_2);
+
+    set("stock", d.shelf_stock);
+    set("stockSub", d.shelf_baseline ? `of ${d.shelf_baseline} when full` : "press F on edge device to mark full");
+    badge(d.stock_status);
+    toggle("cardStock", "warn", !!d.low_stock_alert);
+    toggle("stockbar", "show", !!d.low_stock_alert);
+
+    set("advice", d.recommendation || "No action needed");
+    toggle("advice", "bad", !!d.queue_alert);
+    set("d1", d.dwell_avg_counter1); set("d2", d.dwell_avg_counter2); set("d3", d.dwell_avg_shelf);
+
+    if (d.queue_alert && !wasQueue) beep(880, 0.3);
+    if (d.low_stock_alert && !wasStock) { beep(520, 0.2); setTimeout(() => beep(520, 0.2), 280); }
+    wasQueue = !!d.queue_alert; wasStock = !!d.low_stock_alert;
+  }
+
+  // ---- Firebase wiring ----
+  let db;
+  try {
+    db = getDatabase(initializeApp(firebaseConfig));
+    log("Firebase initialised:", firebaseConfig.databaseURL);
+  } catch (e) {
+    console.error("[dashboard] init failed", e);
+    showError("Could not initialise Firebase: " + e.message);
+  }
+
+  if (db) {
+    unsubs.push(onValue(ref(db, ".info/connected"), (s) => {
+      fbConnected = s.val() === true;
+      log("Firebase connection:", fbConnected ? "connected" : "disconnected (auto-reconnect)");
+      updateConn();
+    }));
+
+    unsubs.push(onValue(ref(db, "store_data"), (snap) => {
+      const d = snap.val();
+      document.body.classList.remove("loading");
+      showError("");
+      if (!d) { log("store_data empty/deleted"); last = null; renderEmpty(); updateConn(); return; }
+      updates++;
+      last = d;
+      log(`update #${updates}`, d);
+      render(d);
+      updateConn();
+      if (DEBUG) { $("debug").classList.add("show"); $("debug").textContent = JSON.stringify(d, null, 2); }
+    }, (err) => {
+      console.error("[dashboard] store_data read failed:", err);
+      document.body.classList.remove("loading");
+      showError(explain(err));
+    }));
+  }
+  setInterval(updateConn, 1000);
+  window.addEventListener("pagehide", () => { unsubs.forEach((u) => { try { u(); } catch (_) {} }); log("listeners removed"); });
+
+  // ---- trend chart (rebuilt from the snapshot -> never duplicates, handles deletes) ----
+  const ds = (label, color) => ({ label, data: [], borderColor: color, backgroundColor: color + "22", tension: 0.3, pointRadius: 2 });
+  const chart = new Chart($("trend").getContext("2d"), {
+    type: "line",
+    data: { labels: [], datasets: [ds("Entries","#38bdf8"), ds("Counter 1","#fb923c"), ds("Counter 2","#e879f9"), ds("Shelf stock","#22d3ee")] },
+    options: {
+      responsive: true, animation: false,
+      scales: {
+        x: { ticks: { color: "#94a3b8", maxTicksLimit: 8 }, grid: { color: "#334155" } },
+        y: { ticks: { color: "#94a3b8", precision: 0 }, grid: { color: "#334155" }, beginAtZero: true }
+      },
+      plugins: { legend: { labels: { color: "#e2e8f0" } } }
+    }
+  });
+  let lastHistSig = "";
+  if (db) {
+    unsubs.push(onValue(query(ref(db, "store_history"), limitToLast(30)), (snap) => {
+      const rows = [];
+      snap.forEach((c) => { rows.push({ key: c.key, ...c.val() }); });
+      const sig = rows.length + ":" + (rows.length ? rows[rows.length - 1].key : "");
+      if (sig === lastHistSig) return;                 // nothing new -> skip redraw
+      lastHistSig = sig;
+      chart.data.labels = rows.map((r) => new Date((r.last_updated || 0) * 1000).toLocaleTimeString().slice(0, 8));
+      chart.data.datasets[0].data = rows.map((r) => r.entries ?? r.footfall_count ?? 0);
+      chart.data.datasets[1].data = rows.map((r) => r.counter_1 ?? 0);
+      chart.data.datasets[2].data = rows.map((r) => r.counter_2 ?? 0);
+      chart.data.datasets[3].data = rows.map((r) => r.shelf_stock ?? 0);
+      chart.update();
+      log("chart updated:", rows.length, "points");
+    }, (err) => console.error("[dashboard] store_history read failed:", err)));
+  }
+</script>
+</body>
+</html>

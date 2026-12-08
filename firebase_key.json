@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "retail-analytics-demo-1cc96",
+  "private_key_id": "126edc2eaf35f808284821fbd87949d21883a27c",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDQKBWgyldifhRv\n8G+8cHZ5y6PnVow4pFaQfNy3vRpa8WFXmxCM1MNqGS7deki2vx9XInb750NYXm0G\n9QDWOdwClyS9svk+uo44OiFEtN5P1ut7cey2rTXUPJcwomWQohfcIZAJlW08FM5E\nxTOOF84PSeeYIWq2H0a7+SRZH9PoQdHN6w1GsMwpQ48iEpz5cLRvOUrnm4Od8WFx\nXatcmzc41PWdDBTrpNHPu3VLJVRt+azeiX8H6iD+8tLCPmX3yQe6m0XfitIIoBtP\ndHDrQy12hHauStBDNy6bC5kMmv8OsnFJ+VaP7xBZHaKdh+9qJnjYrCsSuEECNXgi\npjv+J611AgMBAAECggEAHsR+BelCp11Jeg5JBcp9yJzwGiaxzUGFRhAes83w0lZx\nc/iIprhgNhOI2NXVX6W6ZS/D9JIHY015whh+yit9OKjMlnmY28vJb8gv2K7/WT/E\nSNfbDFln5noaQucOKiW7bx9K4g/DOKk+n+2iJDOikqHy6Iqv8kGHPAukcsQAl4i2\nzFelW2a7ih90fWYnKxPStRtR+yrsphYdTjZylZkxSgqZUJPTQJvY0VDaFn5L95gQ\n7f2V7IkuV48OlhAIwL/AKr+OhtldzKJLJA2Vu02zbMSbESc32NTBFDq0mUMypIZz\nLylTSvEcR4o4uNFDZraq9iXG0dn4PQ+tZF9HqykvNQKBgQDtZZ9lZ+8z6hDyyQIN\nGGbBJNsc05B/SU3nsgDOwp6lG3roOUIlKI6dqQJ6hvHNmLy1WiFmrJJ3K1lA9jGM\nUyTTL11nuZWYZzHUMe9iC55nJ5+AVPgIEAhnnwBhxU5074WrAWFNugAAQg8oHwYj\n4wiCG2jividZtyynXuHWMZShPwKBgQDgd+A198EDzyxODE2exyP12xUUgqSrWZz2\n0ZPcrfiwXhnuOj3Zw1/zX7wWWOWUrwYJkMLLorFpzOc8MkEMd+MNILiWmWUFdp3F\n+6W6T0K16TOqsb27l8ZrNBM6WEwKOLo/MrmjS6E6nuEET5KflHzERK68fNH2/XJM\n/15+T9eQSwKBgQC0DUFpvfyUmVClc4MUv48fqn5tTKDpiYWG12D5cG62tzLu8o6S\ndEJGnar9l1/KGa/2tBdlMjocHEqjlJZb4auqaOAlDYLChnIqiH0RFdLcVhcJVGiS\nZOabAONfRDCPTCNLYc6VDx91EqVAPtd/XHBVjchtQN/DkcRSZQpQVGZwLQKBgAN9\neav9JTAk+YBhKpfMat+4v1QpT9wmMY2Y5p6oydQcMnUEzM9k/UnwdCE40qEEM6jU\namL2LaICgJnsAhzqhEpA9v3Idsyl8oAQkJwb/WKMtLPzvYp8KqaiEaZ3lv8VsLeo\n10AVvfUGYWNKxXHbwjDfDIR7wFwBxtQxqEt4fFaPAoGBAL8dkfRrYgIHppcgM5vR\n5IwwXtRDjIAIHE4VNPBBOGOoc8Wu7H+1W3JE30HMw/hHy5mOtZkd3Ex9MIw5LsSj\nFBWNAFfKi5CycB5SZmAhApOLqUvrIOKsMTK3hSWLuzj6fWqwmBuS0RDPMGNEwRvb\nxEm1TGF8cdkymFTsaJV5pYOF\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@retail-analytics-demo-1cc96.iam.gserviceaccount.com",
+  "client_id": "102077773891023176236",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40retail-analytics-demo-1cc96.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
